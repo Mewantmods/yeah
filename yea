@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Idk bro</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600&display=swap');
+    body {
+      background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+      font-family: 'Montserrat', sans-serif;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #333;
+    }
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+      padding: 40px 50px;
+      display: flex;
+      gap: 80px;
+      max-width: 600px;
+      width: 100%;
+      justify-content: center;
+    }
+    .counter-box {
+      text-align: center;
+      flex: 1;
+    }
+    h2 {
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 2.2rem;
+      color: #ff6f61;
+    }
+    .count {
+      font-size: 4rem;
+      font-weight: 700;
+      margin-bottom: 25px;
+      color: #333;
+      user-select: none;
+    }
+    button {
+      cursor: pointer;
+      background: #ff6f61;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 30px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: white;
+      box-shadow: 0 5px 15px rgba(255,111,97,0.6);
+      transition: background 0.3s ease, transform 0.2s ease;
+      width: 100%;
+    }
+    button:hover {
+      background: #ff4a3d;
+      transform: scale(1.05);
+    }
+    button:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="counter-box">
+      <h2>Xavier</h2>
+      <div id="xavierCount" class="count">0</div>
+      <button id="xavierBtn">Press me</button>
+    </div>
+    <div class="counter-box">
+      <h2>Beckah</h2>
+      <div id="beckahCount" class="count">0</div>
+      <button id="beckahBtn">Press me</button>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
+  <script>
+    // TODO: Replace this config with your Firebase project config
+    const firebaseConfig = {
+      apiKey: "AIzaSyDTJxH716eb-TnWztTExdM_2vD_y13gtaE",
+      authDomain: "yeah-806d8.firebaseapp.com",
+      databaseURL: "https://yeah-806d8-default-rtdb.firebaseio.com",
+      projectId: "yeah-806d8",
+      storageBucket: "yeah-806d8.firebasestorage.app",
+      messagingSenderId: "108632339303",
+      appId: "1:108632339303:web:2f675620021d786fb835c2"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+
+    const xavierCountElem = document.getElementById('xavierCount');
+    const beckahCountElem = document.getElementById('beckahCount');
+    const xavierBtn = document.getElementById('xavierBtn');
+    const beckahBtn = document.getElementById('beckahBtn');
+
+    // Reference to counters in database
+    const xavierRef = database.ref('counts/xavier');
+    const beckahRef = database.ref('counts/beckah');
+
+    // Listen for realtime updates
+    xavierRef.on('value', snapshot => {
+      const val = snapshot.val();
+      xavierCountElem.textContent = val || 0;
+    });
+
+    beckahRef.on('value', snapshot => {
+      const val = snapshot.val();
+      beckahCountElem.textContent = val || 0;
+    });
+
+    // Increment function using transaction for concurrency safety
+    function incrementCounter(ref) {
+      ref.transaction(currentValue => {
+        return (currentValue || 0) + 1;
+      });
+    }
+
+    xavierBtn.addEventListener('click', () => {
+      incrementCounter(xavierRef);
+    });
+
+    beckahBtn.addEventListener('click', () => {
+      incrementCounter(beckahRef);
+    });
+  </script>
+</body>
+</html>
